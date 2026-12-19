@@ -2,6 +2,16 @@
     <template id="redirect_form">
         <form t-att-action="api_url" method="get"/>
     </template>
+    <template id="checkout_notice" inherit_id="payment.method_form">
+        <xpath expr="//div[@t-if='not is_html_empty(provider_sudo.pre_msg)']" position="after">
+            <div t-if="provider_sudo.code == 'stapleport'" class="w-100 ms-4 small text-600">
+                By continuing with Collect, you agree to share the quoted amount, asset, order,
+                trade and merchant IDs, payment label, store URLs and request signature with
+                the merchant's gateway. The gateway sees your IP when you open checkout.
+                Wallet addresses and transfers are public.
+            </div>
+        </xpath>
+    </template>
     <record id="provider_form" model="ir.ui.view">
         <field name="name">Stapleport credentials</field>
         <field name="model">payment.provider</field>
@@ -14,6 +24,12 @@
                     </div>
                     <div colspan="2" class="alert alert-warning" role="alert" invisible="state != 'enabled'">
                         Live BNB Smart Chain (56) uses real USDT. Use a separate live gateway.
+                    </div>
+                    <div colspan="2" class="text-muted">
+                        Use a merchant-hosted Collect EPay gateway. When a buyer proceeds, Odoo sends
+                        the quoted amount, asset, random order ID, merchant ID, payment label, callback and
+                        return URLs, a loopback IP placeholder and a signature. Verification includes the trade ID.
+                        Never enter a wallet key or seed phrase.
                     </div>
                     <field name="stapleport_origin" placeholder="https://pay.example.org"
                            required="code == 'stapleport' and state != 'disabled'"/>

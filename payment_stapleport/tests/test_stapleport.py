@@ -4,6 +4,7 @@ from unittest.mock import patch
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
+from odoo.tools.mail import is_html_empty
 
 from .. import epay
 
@@ -90,6 +91,19 @@ class TestStapleport(PaymentHttpCommon):
         self.assertEqual(set(self.provider.available_currency_ids.mapped('name')), {'USD', 'EUR'})
         with self.assertRaises(ValidationError):
             self.provider.stapleport_origin = 'http://pay.example.org'
+
+    def test_checkout_notice(self):
+        html = self.env['ir.ui.view']._render_template('payment.method_form', {
+            'pm_sudo': self.env['payment.method'].browse(self.payment_method_id),
+            'providers_sudo': self.provider,
+            'mode': 'payment',
+            'is_selected': True,
+            'is_html_empty': is_html_empty,
+            'show_tokenize_input_mapping': {self.provider.id: False},
+        })
+        self.assertIn('By continuing with Collect', html)
+        self.assertIn('Wallet addresses and transfers are public', html)
+        self.assertNotIn(KEY, html)
 
     def test_redirect_host_is_fixed(self):
         tx = self._create_transaction('redirect', currency_id=self.currency_usd.id)

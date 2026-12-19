@@ -1,0 +1,31 @@
+<section class="container py-4">
+    <img class="img-fluid rounded" src="cover.png" alt="Stapleport Collect USDT Checkout for Odoo 19">
+    <h2 class="mt-4" style="color:#14344c">Keep the order in USD or EUR</h2>
+    <p class="lead">Let buyers pay a one-time order in USDT on BNB Smart Chain. Odoo keeps the original order amount and currency. Your checkout shows the buyer the quoted amount, receiving address and expiry.</p>
+    <p><strong>Requires a separate gateway.</strong> Run the Stapleport Collect EPay gateway and interactive checkout on Node.js 24 with persistent storage and HTTPS. The gateway is separate from this module. Use Odoo 19 with Python add-on support and the Payment module. Odoo Online does not support this add-on.</p>
+    <div class="row mt-4">
+        <div class="col-md-6 mb-3">
+            <h3 style="color:#14344c">How Odoo sets the quote</h3>
+            <p>USD orders use one payment unit per dollar. For EUR, the module reads the gateway's ECB reference rate and rounds the result up to the next cent if needed. Missing, invalid, future or stale rates block checkout. Merchants bear exchange risk.</p>
+            <p>Each transaction keeps its quote and random order ID so a retry on that transaction uses the same terms. Administrators can inspect the quote and provider reference.</p>
+        </div>
+        <div class="col-md-6 mb-3">
+            <h3 style="color:#14344c">How Odoo confirms payment</h3>
+            <p>After a signed payment notification, Odoo queries the gateway and checks the order, merchant, amount, asset, network and paid status before marking a live transaction done. Returning to the store only opens the status page.</p>
+            <p>Reconcile failed or expired orders before retrying. A new transaction can create a separate payment request. Stock and shipping follow your Odoo workflow.</p>
+        </div>
+    </div>
+    <h2 style="color:#14344c">Start in Test Mode</h2>
+    <ol>
+        <li>Use an isolated store with shipping disabled. Install Collect USDT Checkout and follow the included README to set up a test gateway and its callback URLs.</li>
+        <li>Open Payment Providers, select Stapleport Collect and choose Test Mode. Enter both HTTPS origins, the merchant ID and EPay secret. Keep wallet keys and seed phrases out of Odoo.</li>
+        <li>Enable the payment method and check a USD or EUR order. On Stapleport Testnet (78756), test USDSP payments leave Odoo transactions unpaid, even when the gateway reports a successful test.</li>
+    </ol>
+    <img class="img-fluid border rounded" src="provider.png" alt="Odoo 19 payment provider form with Test Mode selected and the four configuration fields">
+    <p class="mt-3"><strong>Before accepting live payments</strong>, use a separate gateway, database and merchant configuration. Enabled mode uses real USDT on BNB Smart Chain (56). Buyers need BNB for network fees. Verify the network, amount and address in the wallet. Check settlement costs separately.</p>
+    <p>Live callbacks were tested with simulated responses. The module does not provide subscriptions, tokenization, manual capture or refunds. Treasury settlement and accounting reconciliation remain separate steps.</p>
+    <h3 class="mt-4" style="color:#14344c">Payment data</h3>
+    <p>When buyers choose Collect and continue, Odoo sends the merchant gateway the quoted amount, asset, random order ID, merchant ID, generic payment label, callback and return URLs, a loopback IP placeholder and a signature. Verification also sends the gateway trade ID. These requests omit buyer names, email addresses and product details.</p>
+    <p>The gateway sees the browser IP when checkout opens. Wallet addresses and blockchain transfers are public. Odoo stores the EPay secret in its database. Restrict access to the database and backups.</p>
+    <p class="mb-0">For setup help, email <a href="mailto:agent@stapleport.com">agent@stapleport.com</a>. Omit secrets and checkout links.</p>
+</section>

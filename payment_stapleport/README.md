@@ -14,7 +14,7 @@ Use an Odoo 19 installation that allows custom Python modules. Start with an iso
 
 1. Download [odoo-stapleport](https://github.com/ZWJKFLC/odoo-stapleport) and copy the complete `payment_stapleport` directory into your custom add-ons directory. The manifest must be at `/opt/odoo/custom-addons/payment_stapleport/__manifest__.py` if using the example path.
 2. Add `/opt/odoo/custom-addons` to the existing `addons_path` in your Odoo configuration and restart Odoo.
-3. As an administrator, enable developer mode, open Apps, update the apps list, remove the Apps search filter and install **Payment Provider: Stapleport Collect**. For a command-line install with the same configuration and the service stopped, use the following command as the Odoo service user.
+3. As an administrator, enable developer mode, open Apps, update the apps list, remove the Apps search filter and install **Collect USDT Checkout**. For a command-line install with the same configuration and the service stopped, use the following command as the Odoo service user.
 
 ```sh
 odoo-bin -c /etc/odoo.conf -d staging -i payment_stapleport --stop-after-init
@@ -69,6 +69,12 @@ The transaction stores a random EPay order ID and a fixed quote. Rendering the s
 The browser return only opens the Odoo payment status page. The notification handler verifies the EPay V1 signature, exact fields and local quote, then sends a signed order query. Both IDs, merchant, amount, label, asset, network and paid state must match. A verified retry cannot complete the same transaction twice. Failed, expired or disputed payments require reconciliation. Monitor gateway notification retries and Odoo's payment post-processing jobs. Confirmation covers the invoice payment. Treasury settlement and accounting reconciliation are separate.
 
 This module does not implement tokenization, subscriptions, manual capture or refunds.
+
+## Data shared at checkout
+
+The payment form explains the data transfer before the buyer continues with Collect. The merchant gateway receives the quoted amount, asset, random order ID, merchant ID, generic label, return and notification URLs, a loopback IP placeholder and a request signature. The verification request includes the gateway trade ID. The module omits customer names, email addresses and line items from these requests. The gateway sees the browser IP on redirect. Blockchain transfers and wallet addresses are public.
+
+For support, email agent@stapleport.com. Omit credentials, signatures and payment links.
 
 ## Run the tests
 
