@@ -1,4 +1,4 @@
-# Stapleport Collect for Odoo 19
+# Stapleport Collect for Odoo 18
 
 This payment provider sends buyers to an interactive checkout on the merchant's own gateway. It supports one-time redirect payments for USD and EUR transactions. Odoo keeps the original order currency and amount. The gateway collects the quoted asset. The module does not store wallet keys.
 
@@ -10,9 +10,9 @@ This payment provider sends buyers to an interactive checkout on the merchant's 
 
 ## Install
 
-Use an Odoo 19 installation that allows custom Python modules. Start with an isolated staging database, a test gateway and shipping disabled. The add-on depends on Odoo's `payment` module and the Python packages distributed with Odoo.
+Use an Odoo 18 installation that allows custom Python modules. Start with an isolated staging database, a test gateway and shipping disabled. The add-on depends on Odoo's `payment` module and the Python packages distributed with Odoo.
 
-1. Download [odoo-stapleport](https://github.com/ZWJKFLC/odoo-stapleport) and copy the complete `payment_stapleport` directory into your custom add-ons directory. The manifest must be at `/opt/odoo/custom-addons/payment_stapleport/__manifest__.py` if using the example path.
+1. Download [odoo-stapleport](https://github.com/ZWJKFLC/odoo-stapleport/tree/18.0) and copy the complete `payment_stapleport` directory into your custom add-ons directory. The manifest must be at `/opt/odoo/custom-addons/payment_stapleport/__manifest__.py` if using the example path.
 2. Add `/opt/odoo/custom-addons` to the existing `addons_path` in your Odoo configuration and restart Odoo.
 3. As an administrator, enable developer mode, open Apps, update the apps list, remove the Apps search filter and install **Collect USDT Checkout**. For a command-line install with the same configuration and the service stopped, use the following command as the Odoo service user.
 

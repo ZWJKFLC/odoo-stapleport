@@ -18,7 +18,7 @@ class StapleportController(http.Controller):
             ])
             epay.require(len(tx) == 1)
             with request.env.cr.savepoint():
-                tx._process('stapleport', args.to_dict())
+                tx._handle_notification_data('stapleport', args.to_dict())
                 epay.require(tx.state == 'done')
         except epay.GatewayError:
             return self._reply('fail', 400)

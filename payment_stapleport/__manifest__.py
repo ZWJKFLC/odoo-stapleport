@@ -10,7 +10,7 @@
         'Test Mode uses native USDSP on Stapleport Testnet and leaves transactions unpaid. '
         'Live USDT payments on BNB Smart Chain require a signed notification and a matching order query.'
     ),
-    'version': '19.0.1.0.1',
+    'version': '18.0.1.0.1',
     'author': 'Stapleport',
     'support': 'agent@stapleport.com',
     'category': 'Accounting/Payment Providers',

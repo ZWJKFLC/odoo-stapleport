@@ -29,10 +29,9 @@ class PaymentProvider(models.Model):
             return {'stapleport'}
         return super()._get_default_payment_method_codes()
 
-    def _get_reset_values(self):
-        values = super()._get_reset_values()
-        if self.code == 'stapleport':
-            values.update(stapleport_origin=False, stapleport_store=False,
+    def _get_removal_values(self):
+        values = super()._get_removal_values()
+        values.update(stapleport_origin=False, stapleport_store=False,
                           stapleport_pid=False, stapleport_key=False)
         return values
 

@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.exceptions import ValidationError
@@ -117,7 +118,7 @@ class TestStapleport(PaymentHttpCommon):
             for mode in ('test', 'enabled'):
                 self.provider.state = mode
                 with self.assertRaises(epay.GatewayError):
-                    tx._process('stapleport', signed(tx))
+                    tx._handle_notification_data('stapleport', signed(tx))
             remote.assert_not_called()
         self.assertEqual(tx.state, 'draft')
 
@@ -132,7 +133,7 @@ class TestStapleport(PaymentHttpCommon):
         tx = self._checkout()
         tx._set_canceled()
         with patch.object(epay, 'request_json') as remote, self.assertRaises(epay.GatewayError):
-            tx._process('stapleport', signed(tx))
+            tx._handle_notification_data('stapleport', signed(tx))
         remote.assert_not_called()
         self.assertEqual(tx.state, 'cancel')
 
@@ -143,10 +144,10 @@ class TestStapleport(PaymentHttpCommon):
                          signed(tx, param=''), signed(tx, trade_no='f' * 32),
                          dict(signed(tx), sign='0' * 32), signed(tx, sign_type='SHA256')):
                 with self.assertRaises(epay.GatewayError):
-                    tx._process('stapleport', data)
+                    tx._handle_notification_data('stapleport', data)
             tx.amount = 1
             with self.assertRaises(epay.GatewayError):
-                tx._process('stapleport', signed(tx))
+                tx._handle_notification_data('stapleport', signed(tx))
             remote.assert_not_called()
         self.assertEqual(tx.state, 'draft')
 
@@ -159,25 +160,25 @@ class TestStapleport(PaymentHttpCommon):
                              dict(out_trade_no='e' * 32), dict(trade_no='c' * 32)):
                 remote.return_value = dict(paid(tx), **mismatch)
                 with self.assertRaises(epay.GatewayError):
-                    tx._process('stapleport', signed(tx))
+                    tx._handle_notification_data('stapleport', signed(tx))
             remote.side_effect = epay.GatewayError()
             with self.assertRaises(epay.GatewayError):
-                tx._process('stapleport', signed(tx))
+                tx._handle_notification_data('stapleport', signed(tx))
         self.assertEqual(tx.state, 'draft')
 
     def test_return_duplicate_and_replay(self):
         tx = self._checkout()
         data = signed(tx)
         with patch.object(epay, 'request_json', return_value=paid(tx)) as remote:
-            response = self.url_open(epay.RETURN, params=data, allow_redirects=False, timeout=45)
+            response = self.url_open(epay.RETURN + '?' + urlencode(data), allow_redirects=False, timeout=45)
             self.assertEqual(response.status_code, 303)
             self.assertTrue(response.headers['Location'].endswith('/payment/status'))
             duplicate = list(data.items()) + [('money', '1.06')]
-            self.assertEqual(self.url_open(epay.NOTIFY, params=duplicate).status_code, 400)
+            self.assertEqual(self.url_open(epay.NOTIFY + '?' + urlencode(duplicate)).status_code, 400)
             self.assertEqual(tx.state, 'draft')
             remote.assert_not_called()
             for _ in range(2):
-                response = self.url_open(epay.NOTIFY, params=data)
+                response = self.url_open(epay.NOTIFY + '?' + urlencode(data))
                 self.assertEqual((response.status_code, response.text), (200, 'success'))
                 self.assertEqual(tx.state, 'done')
             url, query = remote.call_args.args

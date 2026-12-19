@@ -1,4 +1,4 @@
-# Stapleport Collect for Odoo 19
+# Stapleport Collect for Odoo 18
 
 A community payment provider for one-time USD and EUR orders. Buyers can pay from an EVM wallet or scan a receiving address. The hosted checkout displays a countdown, checks for payment and links to the explorer. EUR orders use an ECB reference rate. Your own gateway and a separate test database are required for integration testing.
 
@@ -6,10 +6,4 @@ A community payment provider for one-time USD and EUR orders. Buyers can pay fro
 
 **Start in Test Mode.** The public demo creates its own sample order. Anyone can use free test coins without an extension or request coins for a wallet address. Test transfers are public. They cannot complete an Odoo transaction. Use a separate test shop because inventory reservations depend on your sales workflow.
 
-Installation and upgrade each passed all nine module tests on Odoo 19.0-20261219 with PostgreSQL 16.2.
-
-We sent an adapter-generated €0.99 order to an isolated gateway and [paid 1.06 USDSP on Stapleport Testnet (78756)](https://blockscan-test.stapleport.com/tx/0xbc53283adf2f74f26dcb332adcbc3af74b1462ff30a0748ec81e995dcc1020ba). A signed query returned `test_paid`, status 0 and no notification attempts. The injected wallet used a temporary signer. This check covers the adapter and checkout.
-
-Enabling live payments allows real USDT on BNB Smart Chain Mainnet (56). Live checks used simulated chain events. Only a verified notification and matching gateway query can complete a payment. Fulfillment and inventory remain under Odoo control. Stop if your wallet shows a warning. Never share wallet keys or seed phrases.
-
-[LGPL v3](payment_stapleport/LICENSE)
+Installation and upgrade each passed all ten module tests on Odoo 18.0-20261219 using a simulated gateway.

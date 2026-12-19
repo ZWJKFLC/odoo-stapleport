@@ -1,8 +1,8 @@
 <section class="container py-4">
-    <img class="img-fluid rounded" src="cover.png" alt="Stapleport Collect USDT Checkout for Odoo 19">
+    <img class="img-fluid rounded" src="cover.png" alt="Stapleport Collect USDT Checkout for Odoo 18">
     <h2 class="mt-4" style="color:#14344c">Keep the order in USD or EUR</h2>
     <p class="lead">Let buyers pay a one-time order in USDT on BNB Smart Chain. Odoo keeps the original order amount and currency. Your checkout shows the buyer the quoted amount, receiving address and expiry.</p>
-    <p><strong>Requires a separate gateway.</strong> Run the Stapleport Collect EPay gateway and interactive checkout on Node.js 24 with persistent storage and HTTPS. The gateway is separate from this module. Use Odoo 19 with Python add-on support and the Payment module. Odoo Online does not support this add-on.</p>
+    <p><strong>Requires a separate gateway.</strong> Run the Stapleport Collect EPay gateway and interactive checkout on Node.js 24 with persistent storage and HTTPS. The gateway is separate from this module. Use Odoo 18 with Python add-on support and the Payment module. Odoo Online does not support this add-on.</p>
     <div class="row mt-4">
         <div class="col-md-6 mb-3">
             <h3 style="color:#14344c">How Odoo sets the quote</h3>
@@ -21,7 +21,7 @@
         <li>Open Payment Providers, select Stapleport Collect and choose Test Mode. Enter both HTTPS origins, the merchant ID and EPay secret. Keep wallet keys and seed phrases out of Odoo.</li>
         <li>Enable the payment method and check a USD or EUR order. On Stapleport Testnet (78756), test USDSP payments leave Odoo transactions unpaid, even when the gateway reports a successful test.</li>
     </ol>
-    <img class="img-fluid border rounded" src="provider.png" alt="Odoo 19 payment provider form with Test Mode selected and the four configuration fields">
+    <img class="img-fluid border rounded" src="provider.png" alt="Odoo 18 payment provider form with Test Mode selected and the four configuration fields">
     <p class="mt-3"><strong>Before accepting live payments</strong>, use a separate gateway, database and merchant configuration. Enabled mode uses real USDT on BNB Smart Chain (56). Buyers need BNB for network fees. Verify the network, amount and address in the wallet. Check settlement costs separately.</p>
     <p>Live callbacks were tested with simulated responses. The module does not provide subscriptions, tokenization, manual capture or refunds. Treasury settlement and accounting reconciliation remain separate steps.</p>
     <h3 class="mt-4" style="color:#14344c">Payment data</h3>
