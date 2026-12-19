@@ -1,0 +1,18 @@
+<odoo noupdate="1">
+    <record id="payment_method_stapleport" model="payment.method">
+        <field name="name">Stapleport Collect</field>
+        <field name="code">stapleport</field>
+        <field name="active" eval="False"/>
+        <field name="image" type="base64" file="payment_stapleport/static/description/icon.svg"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.USD'), ref('base.EUR')])]"/>
+    </record>
+    <record id="payment_provider_stapleport" model="payment.provider">
+        <field name="name">Stapleport Collect</field>
+        <field name="code">stapleport</field>
+        <field name="module_id" ref="base.module_payment_stapleport"/>
+        <field name="image_128" type="base64" file="payment_stapleport/static/description/icon.svg"/>
+        <field name="redirect_form_view_id" ref="redirect_form"/>
+        <field name="payment_method_ids" eval="[Command.set([ref('payment_method_stapleport')])]"/>
+        <field name="pre_msg">Check the network and quoted amount on the checkout page. Your wallet may charge a network fee.</field>
+    </record>
+</odoo>

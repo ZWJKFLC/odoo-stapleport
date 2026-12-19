@@ -1,0 +1,39 @@
+<odoo>
+    <template id="redirect_form">
+        <form t-att-action="api_url" method="get"/>
+    </template>
+    <record id="provider_form" model="ir.ui.view">
+        <field name="name">Stapleport credentials</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'stapleport'" groups="base.group_system">
+                    <div colspan="2" class="alert alert-info" role="alert" invisible="state != 'test'">
+                        Stapleport Testnet (78756) uses test USDSP. Payments leave Odoo transactions unpaid.
+                    </div>
+                    <div colspan="2" class="alert alert-warning" role="alert" invisible="state != 'enabled'">
+                        Live BNB Smart Chain (56) uses real USDT. Use a separate live gateway.
+                    </div>
+                    <field name="stapleport_origin" placeholder="https://pay.example.org"
+                           required="code == 'stapleport' and state != 'disabled'"/>
+                    <field name="stapleport_store" placeholder="https://store.example.org"
+                           required="code == 'stapleport' and state != 'disabled'"/>
+                    <field name="stapleport_pid" required="code == 'stapleport' and state != 'disabled'"/>
+                    <field name="stapleport_key" password="True" required="code == 'stapleport' and state != 'disabled'"/>
+                </group>
+            </group>
+        </field>
+    </record>
+    <record id="transaction_form" model="ir.ui.view">
+        <field name="name">Stapleport transaction details</field>
+        <field name="model">payment.transaction</field>
+        <field name="inherit_id" ref="payment.payment_transaction_form"/>
+        <field name="arch" type="xml">
+            <field name="provider_reference" position="after">
+                <field name="stapleport_order" invisible="provider_code != 'stapleport'"/>
+                <field name="stapleport_quote" invisible="provider_code != 'stapleport'" groups="base.group_system"/>
+            </field>
+        </field>
+    </record>
+</odoo>
