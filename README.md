@@ -13,3 +13,5 @@ We sent an adapter-generated €0.99 order to an isolated gateway and [paid 1.06
 Enabling live payments allows real USDT on BNB Smart Chain Mainnet (56). Live checks used simulated chain events. Only a verified notification and matching gateway query can complete a payment. Fulfillment and inventory remain under Odoo control. Stop if your wallet shows a warning. Never share wallet keys or seed phrases.
 
 [LGPL v3](payment_stapleport/LICENSE)
+
+Need help with setup or a test payment? Use `/ask` in [Collect support on Discord](https://discord.gg/R2mCNM9GgT). Keep keys, checkout links and customer details private.
