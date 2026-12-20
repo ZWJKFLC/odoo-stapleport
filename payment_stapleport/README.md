@@ -87,3 +87,5 @@ odoo-bin -c /etc/odoo.conf -d stapleport_test -i payment_stapleport \
 ```
 
 Licensed under LGPL version 3. See [LICENSE](LICENSE) and [COPYING](COPYING).
+
+Need help with setup or a test payment? Use `/ask` in [Collect support on Discord](https://discord.gg/R2mCNM9GgT). Keep keys, checkout links and customer details private.
