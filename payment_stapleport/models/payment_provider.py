@@ -18,6 +18,23 @@ class PaymentProvider(models.Model):
     stapleport_key = fields.Char(string='EPay secret', required_if_provider='stapleport',
                                  groups='base.group_system', copy=False, trim=False)
 
+    def write(self, vals):
+        protected = {'code', 'stapleport_origin', 'stapleport_store', 'stapleport_pid', 'stapleport_key'}
+        changed = protected.intersection(vals)
+        if changed or vals.get('state') == 'test':
+            for provider in self.filtered(lambda p: p.code == 'stapleport'):
+                replacing = any(vals[name] != provider[name] for name in changed)
+                if not replacing and vals.get('state') != 'test':
+                    continue
+                if provider.state == 'enabled':
+                    raise ValidationError(_('Disable Collect before changing live settings or entering Test Mode.'))
+                if self.env['payment.transaction'].sudo().search_count([
+                    ('provider_id', '=', provider.id), ('stapleport_live', '=', True),
+                    ('stapleport_order', '!=', False), ('state', 'in', ('draft', 'pending', 'authorized')),
+                ], limit=1):
+                    raise ValidationError(_('Reconcile open live Collect transactions before changing settings.'))
+        return super().write(vals)
+
     def _get_supported_currencies(self):
         currencies = super()._get_supported_currencies()
         if self.code == 'stapleport':
