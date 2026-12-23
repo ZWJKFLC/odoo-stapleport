@@ -50,6 +50,11 @@
                 <field name="stapleport_order" invisible="provider_code != 'stapleport'"/>
                 <field name="stapleport_quote" invisible="provider_code != 'stapleport'" groups="base.group_system"/>
             </field>
+            <header position="inside">
+                <button type="object" name="action_stapleport_close" string="Close unpaid Collect checkout"
+                        groups="base.group_system" invisible="state != 'draft' or not stapleport_order"
+                        confirm="Only close an expired checkout after checking the gateway and chain for payments. Future notifications will require manual review."/>
+            </header>
         </field>
     </record>
 </odoo>

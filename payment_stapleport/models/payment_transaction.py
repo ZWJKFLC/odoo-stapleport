@@ -1,7 +1,7 @@
 import secrets
 
 from odoo import _, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 from .. import epay
 
@@ -16,30 +16,126 @@ class PaymentTransaction(models.Model):
     _stapleport_order_unique = models.Constraint('UNIQUE(stapleport_order)', 'Duplicate EPay order.')
     _stapleport_trade_unique = models.Constraint('UNIQUE(stapleport_trade)', 'Duplicate EPay trade.')
 
-    def _stapleport_gateway(self):
+    def _stapleport_lock_tx(self):
+        self.ensure_one()
+        epay.require(self.try_lock_for_update())
+        self.invalidate_recordset()
+
+    def action_stapleport_close(self):
+        self.ensure_one()
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError(_('Only a system administrator can close a Collect checkout.'))
+        self.check_access('write')
+        try:
+            self._stapleport_lock_tx()
+            epay.require(self.provider_code == 'stapleport' and self.stapleport_order
+                         and self.state == 'draft' and self._set_canceled())
+        except epay.GatewayError:
+            raise ValidationError(_('This checkout cannot be closed. Refresh the transaction.')) from None
+
+    def _stapleport_gateway(self, verifying=False):
+        provider = self.provider_id
         epay.require(self.operation == 'online_redirect' and self.payment_method_code == 'stapleport'
-                     and not self.tokenize and not self.token_id
-                     and self.is_live == (self.provider_id.state == 'enabled'))
-        return self.provider_id._stapleport_gateway()
+                     and not self.tokenize and not self.token_id and self.provider_code == 'stapleport')
+        if verifying and self.is_live and provider.state == 'disabled':
+            return epay.Gateway(provider.stapleport_origin, provider.stapleport_pid,
+                                provider.stapleport_key, 'bsc')
+        epay.require(self.is_live == (provider.state == 'enabled'))
+        return provider._stapleport_gateway()
+
+    def _stapleport_sales(self):
+        quote = self.stapleport_quote or {}
+        if 'sale_order_ids' not in self._fields or not self.sale_order_ids:
+            return None if quote.get('sales') else []
+        orders = self.sale_order_ids.sorted('id')
+        self.env.cr.execute(
+            'SELECT id FROM sale_order WHERE id IN %s ORDER BY id FOR UPDATE SKIP LOCKED',
+            (tuple(orders.ids),),
+        )
+        epay.require(len(self.env.cr.fetchall()) == len(orders))
+        orders.invalidate_recordset()
+        peers = orders.transaction_ids - self
+        if peers:
+            self.env.cr.execute(
+                'SELECT id FROM payment_transaction WHERE id IN %s ORDER BY id FOR SHARE SKIP LOCKED',
+                (tuple(peers.ids),),
+            )
+            epay.require(len(self.env.cr.fetchall()) == len(peers))
+            peers.invalidate_recordset()
+        for other in peers:
+            if other.state in ('cancel', 'error') or other.operation == 'validation':
+                continue
+            if other.state == 'pending' or other.id > self.id:
+                return None
+            if (other.state == 'draft' and other.stapleport_trade
+                    and other.is_live and self.is_live):
+                return None
+        currency = self.currency_id
+        sales = []
+        remaining = 0
+        for order in orders:
+            if (order.state not in ('draft', 'sent', 'sale') or order.is_expired
+                    or order.currency_id != currency or order.company_id != self.company_id
+                    or self not in order.transaction_ids
+                    or currency.compare_amounts(order.amount_total, order.amount_paid) <= 0):
+                return None
+            sales.append([order.id, currency.round(order.amount_total),
+                          currency.round(order.amount_paid), order.partner_invoice_id.id])
+            remaining += order.amount_total - order.amount_paid
+        if 'sales' in quote and sales != quote['sales']:
+            return None
+        if currency.compare_amounts(self.amount, remaining) != 0:
+            if (len(orders) != 1 or self.amount > remaining or orders.state == 'sale'
+                    or not orders.require_payment or (quote and 'sales' not in quote)
+                    or currency.compare_amounts(
+                        self.amount + orders.amount_paid, orders._get_prepayment_required_amount(),
+                    ) != 0):
+                return None
+        return sales
+
+    def _stapleport_payable(self):
+        self._stapleport_lock_tx()
+        if self.state != 'draft' or self.stapleport_trade != self.provider_reference:
+            return False
+        try:
+            self._stapleport_gateway(verifying=True)
+            self._stapleport_check_quote(self.stapleport_quote)
+        except epay.GatewayError:
+            return False
+        if self._stapleport_sales() is None:
+            return False
+        return None if self.provider_id.state == 'disabled' else True
 
     def _stapleport_check_quote(self, quote):
         epay.require(quote and quote['amount'] == epay.amount_text(self.amount)
                      and quote['currency'] == self.currency_id.name
-                     and quote['store'] == self.provider_id.stapleport_store)
+                     and quote['store'] == self.provider_id.stapleport_store
+                     and quote['origin'] == self.provider_id.stapleport_origin
+                     and quote['pid'] == self.provider_id.stapleport_pid
+                     and quote['network'] == ('bsc' if self.is_live else 'sp-testnet'))
 
     def _get_specific_rendering_values(self, processing_values):
         if self.provider_code != 'stapleport':
             return super()._get_specific_rendering_values(processing_values)
 
         try:
-            epay.require(self.try_lock_for_update() and self.state == 'draft')
+            self._stapleport_lock_tx()
+            epay.require(self.state == 'draft')
+            self.env.cr.execute(
+                'SELECT id FROM payment_provider WHERE id = %s FOR SHARE SKIP LOCKED',
+                (self.provider_id.id,),
+            )
+            epay.require(self.env.cr.fetchone())
+            self.provider_id.invalidate_recordset()
+            sales = self._stapleport_sales()
+            epay.require(sales is not None)
             gateway = self._stapleport_gateway()
             store = self.provider_id.stapleport_store
             if not self.stapleport_order:
                 quote = gateway.quote(self.amount, self.currency_id.name)
                 self.write({
                     'stapleport_order': secrets.token_hex(16),
-                    'stapleport_quote': dict(quote, store=store),
+                    'stapleport_quote': dict(quote, store=store, sales=sales),
                 })
             self._stapleport_check_quote(self.stapleport_quote)
             trade, url = gateway.create(self.stapleport_order, self.stapleport_quote,
@@ -63,9 +159,13 @@ class PaymentTransaction(models.Model):
         epay.require(self.is_live and self.state in ('draft', 'done'))
         self._stapleport_check_quote(self.stapleport_quote)
         epay.require(self.stapleport_trade and self.stapleport_trade == self.provider_reference)
-        self._stapleport_gateway().verify(
-            payment_data, self.stapleport_order, self.stapleport_trade, self.stapleport_quote,
-        )
-        epay.require(self.try_lock_for_update() and self.state in ('draft', 'done'))
+        order, trade, quote = self.stapleport_order, self.stapleport_trade, self.stapleport_quote
+        self._stapleport_gateway(verifying=True).verify(payment_data, order, trade, quote)
+        self._stapleport_lock_tx()
+        epay.require(self.state in ('draft', 'done') and self.is_live
+                     and self.stapleport_order == order and self.stapleport_quote == quote
+                     and self.stapleport_trade == self.provider_reference == trade)
+        self._stapleport_check_quote(quote)
         if self.state == 'draft':
+            epay.require(self._stapleport_sales() is not None)
             epay.require(self._set_done())

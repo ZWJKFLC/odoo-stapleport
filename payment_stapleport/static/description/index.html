@@ -12,12 +12,12 @@
         <div class="col-md-6 mb-3">
             <h3 style="color:#14344c">How Odoo confirms payment</h3>
             <p>After a signed payment notification, Odoo queries the gateway and checks the order, merchant, amount, asset, network and paid status before marking a live transaction done. Returning to the store only opens the status page.</p>
-            <p>Reconcile failed or expired orders before retrying. A new transaction can create a separate payment request. Stock and shipping follow your Odoo workflow.</p>
+            <p>Odoo rechecks linked sales orders before confirming payment. Reconcile payments on changed, canceled or expired orders before retrying. Stock and shipping follow your Odoo workflow.</p>
         </div>
     </div>
     <h2 style="color:#14344c">Start in Test Mode</h2>
     <ol>
-        <li>Use an isolated store with shipping disabled. Install Collect USDT Checkout and follow the included README to set up a test gateway and its callback URLs.</li>
+        <li>Use an isolated store with shipping disabled. Install Collect USDT Checkout and follow the included README to set up EPay 0.1.1 and interactive checkout 1.0.1. Set <code>EPAY_CHECKOUT_URL</code> to your store’s preflight endpoint so the gateway can check existing links before payment.</li>
         <li>Open Payment Providers, select Stapleport Collect and choose Test Mode. Enter both HTTPS origins, the merchant ID and EPay secret. Keep wallet keys and seed phrases out of Odoo.</li>
         <li>Enable the payment method and check a USD or EUR order. On Stapleport Testnet (78756), test USDSP payments leave Odoo transactions unpaid, even when the gateway reports a successful test.</li>
     </ol>

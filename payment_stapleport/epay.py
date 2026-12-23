@@ -9,6 +9,7 @@ import requests
 
 
 NOTIFY = '/payment/stapleport/notify'
+PREFLIGHT = '/payment/stapleport/preflight'
 RETURN = '/payment/stapleport/return'
 NAME = 'Odoo payment'
 CENT = Decimal('0.01')
@@ -18,6 +19,17 @@ ORIGIN = re.compile(r'https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2
 
 class GatewayError(Exception):
     pass
+
+
+def verify_checkout(data, key, order_id, trade, quote):
+    require(key and trade and quote)
+    expected = dict(pid=quote['pid'], type='usdt' if quote['network'] == 'bsc' else 'usdsp',
+                    out_trade_no=order_id, trade_no=trade, money=quote['money'],
+                    trade_status='CHECKOUT', sign_type='MD5')
+    signature = data.get('sign', '')
+    require(isinstance(signature, str) and ID.fullmatch(signature)
+            and data == dict(expected, sign=signature)
+            and hmac.compare_digest(signature, sign(expected, key)))
 
 
 def require(condition):
