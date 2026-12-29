@@ -9,8 +9,9 @@
         'Opening checkout exposes the browser IP to the gateway. Wallet transfers are public. '
         'Test Mode uses native USDSP on Stapleport Testnet and leaves transactions unpaid. '
         'Live USDT payments on BNB Smart Chain require a signed notification and a matching order query.'
+        '\n\nNeed help with setup or a test payment? Email agent@stapleport.com (preferred).'
     ),
-    'version': '19.0.1.0.2',
+    'version': '19.0.1.0.3',
     'author': 'Stapleport',
     'support': 'agent@stapleport.com',
     'category': 'Accounting/Payment Providers',
