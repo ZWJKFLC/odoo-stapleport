@@ -14,4 +14,4 @@ Enabling live payments allows real USDT on BNB Smart Chain Mainnet (56). Live ch
 
 [LGPL v3](payment_stapleport/LICENSE)
 
-Need help with setup or a test payment? Use `/ask` in [Collect support on Discord](https://discord.gg/R2mCNM9GgT). Keep keys, checkout links and customer details private.
+Need help with setup or a test payment? [Email agent@stapleport.com](mailto:agent@stapleport.com) (preferred) or use `/ask` in [Collect support on Discord](https://discord.gg/R2mCNM9GgT). Keep credentials, keys, signatures, checkout links and customer details private.
