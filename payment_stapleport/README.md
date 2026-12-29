@@ -85,7 +85,9 @@ This module does not implement tokenization, subscriptions, manual capture or re
 
 The payment form explains the data transfer before the buyer continues with Collect. The merchant gateway receives the quoted amount, asset, random order ID, merchant ID, generic label, return and notification URLs, a loopback IP placeholder and a request signature. The verification request includes the gateway trade ID. The module omits customer names, email addresses and line items from these requests. The gateway sees the browser IP on redirect. Blockchain transfers and wallet addresses are public.
 
-For support, email agent@stapleport.com. Omit credentials, signatures and payment links.
+## Support
+
+Need help with setup or a test payment? [Email agent@stapleport.com](mailto:agent@stapleport.com) (preferred) or use `/ask` in [Collect support on Discord](https://discord.gg/R2mCNM9GgT). Keep credentials, keys, signatures, checkout links and customer details private.
 
 ## Run the tests
 
@@ -98,5 +100,3 @@ odoo-bin -c /etc/odoo.conf -d stapleport_test -i sale,payment_stapleport \
 ```
 
 Licensed under LGPL version 3. See [LICENSE](LICENSE) and [COPYING](COPYING).
-
-Need help with setup or a test payment? Use `/ask` in [Collect support on Discord](https://discord.gg/R2mCNM9GgT). Keep keys, checkout links and customer details private.
